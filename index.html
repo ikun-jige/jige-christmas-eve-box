@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鸡哥平安夜拆盲盒</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1d3a2a 0%,#0c1a12 55%,#060d09 100%);color:#f5efe0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;overflow-x:hidden}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .flake{position:absolute;top:-10px;color:#fff;opacity:.75;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  h1{font-size:clamp(26px,6vw,40px);letter-spacing:2px;text-align:center}
+  h1 .red{color:#ff5a4e} h1 .gold{color:#ffc94d}
+  .sub{margin-top:8px;color:#b9cdbd;font-size:14px;text-align:center;line-height:1.7}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px;text-decoration:none;color:#ffe9a8;font-weight:800}
+  .brand img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #ffc94d}
+  .chicken{margin:18px 0 2px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5));animation:bob 2.2s ease-in-out infinite}
+  .chicken img{width:118px;height:118px;border-radius:24px;object-fit:cover;border:3px solid rgba(255,201,77,.65)}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  .speech{background:#fff8e6;color:#333;border-radius:14px;padding:10px 16px;font-size:15px;max-width:420px;text-align:center;position:relative;line-height:1.6}
+  .speech:before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);border:8px solid transparent;border-bottom-color:#fff8e6;border-top:0}
+  .boxes{display:flex;gap:14px;margin:30px 0 6px;flex-wrap:wrap;justify-content:center}
+  .box{width:104px;height:118px;border:none;border-radius:16px;cursor:pointer;font-size:56px;background:linear-gradient(160deg,#274d36,#16281c);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,201,77,.35);transition:transform .15s}
+  .box:hover{transform:translateY(-6px) rotate(-2deg)}
+  .box:disabled{opacity:.45;cursor:default;transform:none}
+  .box.picked{opacity:1;box-shadow:0 0 0 3px #ffc94d,0 14px 30px rgba(0,0,0,.5)}
+  .result{display:none;margin-top:26px;width:min(440px,92vw);background:rgba(255,248,230,.97);color:#2c2c2c;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+  .result.show{display:block;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .rarity{display:inline-block;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:#8a8a8a}
+  .rarity.rare{background:#3d8bfd}.rarity.epic{background:#9b4dff}.rarity.legend{background:linear-gradient(90deg,#ff8a00,#ff3d68)}
+  .prize{font-size:52px;margin:12px 0 4px}
+  .pname{font-size:22px;font-weight:800}
+  .pdesc{margin-top:8px;font-size:14px;color:#555;line-height:1.7}
+  .score{margin-top:14px;font-size:15px}.score b{color:#d63a2f;font-size:20px}
+  .btns{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  button.act{border:none;cursor:pointer;border-radius:999px;padding:11px 22px;font-size:15px;font-weight:700}
+  .again{background:#1d3a2a;color:#ffe9a8}
+  .copy{background:#ff5a4e;color:#fff}
+  .foot{margin-top:30px;font-size:12px;color:#7d9484;text-align:center;line-height:1.8}
+  .foot a{color:#ffc94d;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<a class="brand" href="https://x.com/CyberJige" target="_blank" rel="noopener"><img src="logo.jpg" alt="鸡哥"><span>鸡哥 @CyberJige</span></a>
+<h1>🎄 鸡哥<span class="red">平安夜</span>拆<span class="gold">盲盒</span></h1>
+<p class="sub">三个盒子，只有一个是真饲料。<br>拆到鸡毛别怪鸡哥，怪你手气。</p>
+<a class="chicken" href="https://x.com/CyberJige" target="_blank" rel="noopener"><img src="logo.jpg" alt="鸡哥小黑子形象"></a>
+<div class="speech" id="speech">本鸡把平安夜的家当全塞盒子里了，选一个吧，拆完不许退货。</div>
+<div class="boxes">
+  <button class="box" onclick="openBox(this)">🎁</button>
+  <button class="box" onclick="openBox(this)">🎁</button>
+  <button class="box" onclick="openBox(this)">🎁</button>
+</div>
+<div class="result" id="result">
+  <span class="rarity" id="rarity">普通</span>
+  <div class="prize" id="prize">🍎</div>
+  <div class="pname" id="pname"></div>
+  <p class="pdesc" id="pdesc"></p>
+  <p class="score">含鸡量 <b id="score">0%</b> · 已拆 <span id="count">0</span> 盒</p>
+  <div class="btns">
+    <button class="act again" onclick="reset()">再拆一盒</button>
+    <button class="act copy" onclick="copyResult()">复制战绩去炫耀</button>
+  </div>
+</div>
+<p class="foot">鸡哥出品 · 平安夜限定 · 拆盒结果纯属手气<br><a href="https://x.com/CyberJige" target="_blank" rel="noopener">@CyberJige</a></p>
+<script>
+const PRIZES=[
+ {icon:"🍎",name:"平安果（真）",rarity:"普通",cls:"",score:30,desc:"苹果是真的，平安也是真的。就是有点酸，像鸡哥今晚的流量。"},
+ {icon:"🧦",name:"圣诞袜子一只",rarity:"普通",cls:"",score:22,desc:"只有一只。另一只被鸡哥穿去打篮球了，别问。"},
+ {icon:"🪶",name:"一根鸡毛",rarity:"普通",cls:"",score:45,desc:"纯鸡毛，字面意义。鸡哥亲身上掉的，带体温，收藏价值拉满。"},
+ {icon:"🍗",name:"饲料味鸡腿",rarity:"稀有",cls:"rare",score:58,desc:"闻着是饲料，吃着是鸡腿。鸡哥的厨艺就这水平，爱吃不吃。"},
+ {icon:"🔔",name:"圣诞铃铛",rarity:"稀有",cls:"rare",score:64,desc:"摇一下响一声。昨天鸡哥刚拿它做了个小游戏，今天直接送你了。"},
+ {icon:"🏀",name:"中分篮球",rarity:"史诗",cls:"epic",score:82,desc:"自带中分发型的篮球，运球自带 BGM。鸡哥的本体配件，轻易不外借。"},
+ {icon:"🎅",name:"圣诞老人同款帽",rarity:"史诗",cls:"epic",score:77,desc:"戴上就能钻烟囱。钻不进去别找鸡哥，找你家物业。"},
+ {icon:"👑",name:"鸡窝之王皇冠",rarity:"传说",cls:"legend",score:100,desc:"含鸡量爆表。今晚你就是鸡窝的话事人，鸡哥都得听你的。"},
+ {icon:"💸",name:"流量券（过期）",rarity:"普通",cls:"",score:8,desc:"面额十万曝光，可惜昨天过期了。鸡哥也想要，谁有新的分本鸡一张。"}
+];
+let count=0,last=null;
+const snow=document.getElementById('snow');
+for(let i=0;i<36;i++){const f=document.createElement('span');f.className='flake';f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(8+Math.random()*12)+'px';f.style.animationDuration=(6+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*10)+'s';snow.appendChild(f);}
+function pick(){
+  const r=Math.random();
+  let pool;
+  if(r<0.06)pool=PRIZES.filter(p=>p.rarity==='传说');
+  else if(r<0.24)pool=PRIZES.filter(p=>p.rarity==='史诗');
+  else if(r<0.52)pool=PRIZES.filter(p=>p.rarity==='稀有');
+  else pool=PRIZES.filter(p=>p.rarity==='普通');
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function openBox(btn){
+  document.querySelectorAll('.box').forEach(b=>{b.disabled=true;b.textContent='📦';});
+  btn.classList.add('picked');
+  last=pick();count++;
+  btn.textContent=last.icon;
+  const res=document.getElementById('result');
+  document.getElementById('rarity').textContent=last.rarity;
+  document.getElementById('rarity').className='rarity '+last.cls;
+  document.getElementById('prize').textContent=last.icon;
+  document.getElementById('pname').textContent=last.name;
+  document.getElementById('pdesc').textContent=last.desc;
+  document.getElementById('score').textContent=last.score+'%';
+  document.getElementById('count').textContent=count;
+  document.getElementById('speech').textContent=last.score>=80?'卧槽，这手气。本鸡的家当被你掏空了。':last.score>=50?'还行，没亏。鸡哥心在滴血但嘴上不说。':'哈哈哈哈拆到鸡毛了吧，本鸡笑出鸡叫。';
+  res.classList.remove('show');void res.offsetWidth;res.classList.add('show');
+}
+function reset(){
+  document.querySelectorAll('.box').forEach(b=>{b.disabled=false;b.textContent='🎁';b.classList.remove('picked');});
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('speech').textContent='还拆？行，本鸡再去鸡窝里翻翻还有啥。';
+}
+function copyResult(){
+  if(!last)return;
+  const text='🎄平安夜拆了鸡哥的盲盒，拆到【'+last.rarity+'】'+last.icon+last.name+'，含鸡量'+last.score+'%。你也来试试手气 👉 @CyberJige';
+  if(navigator.clipboard){navigator.clipboard.writeText(text);}
+  document.getElementById('speech').textContent='战绩复制好了，去发吧。记得带上鸡哥，不然本鸡不认账。';
+}
+</script>
+</body>
+</html>
